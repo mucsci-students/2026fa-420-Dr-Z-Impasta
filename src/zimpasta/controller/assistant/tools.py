@@ -576,9 +576,13 @@ def new_configuration(app: "AppController", args: NoArguments) -> ToolResult:
 
 def _start_new(app: "AppController") -> ToolResult:
     app.new_configuration(discard_changes=True)
+
+    # push new config to history
+    doc = deepcopy(app.configuration()["document"])
+    push_to_history(app, doc)
+
     return ToolResult.done(
-        "Started a new, empty configuration. It becomes valid once it has at least one room, "
-        "one course, and one faculty member.",
+        "Started a new, empty configuration.",
         configuration=_brief_configuration(app),
     )
 

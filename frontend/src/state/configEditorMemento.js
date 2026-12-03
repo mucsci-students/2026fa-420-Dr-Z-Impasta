@@ -65,6 +65,7 @@ class ConfigFileHistory {
       throw new TypeError("Expected a valid configuration file");
 
     this.currSnapshots.push(memento);
+	
   }
 
   popCurr() {

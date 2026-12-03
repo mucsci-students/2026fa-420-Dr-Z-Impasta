@@ -10,6 +10,7 @@ import copy
 import json
 from functools import cache
 from importlib import resources
+from pathlib import Path
 
 DEFAULT_LIMIT = 10
 """The library's own default generation limit."""
@@ -32,9 +33,10 @@ def default_time_slot_config() -> dict:
 
 def empty_configuration() -> dict:
     """A new configuration document: default time slots, no rooms, labs, courses, or faculty."""
-    return {
-        "config": {"rooms": [], "labs": [], "courses": [], "faculty": []},
-        "time_slot_config": default_time_slot_config(),
-        "limit": DEFAULT_LIMIT,
-        "optimizer_flags": [],
-    }
+
+    root = Path(__file__).resolve().parents[3]
+    file_path = root / "frontend" / "public" / "new_config.json"
+    with open(file_path, "r") as file:
+        data = json.load(file)
+    
+    return data

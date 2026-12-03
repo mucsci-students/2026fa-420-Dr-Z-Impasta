@@ -392,7 +392,7 @@ class ConfigWorkspace(Subject):
         with self._lock:
             self._guard_unsaved(discard_changes)
             evaluation = self._evaluate(empty_configuration())
-            if evaluation.status is not ConfigStatus.INCOMPLETE:
+            if evaluation.status is ConfigStatus.INCOMPLETE:
                 raise RuntimeError("The default configuration is not acceptable to the library.")
             self._reset(evaluation, name=None)
 

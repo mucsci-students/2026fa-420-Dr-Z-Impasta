@@ -69,6 +69,7 @@ export const redo = async(currDoc, filename, setError, setPendingLoad) => {
   const memento = HISTORY.popCurr();
   if(memento == undefined) return false;
 
+
   // push snapshot of current state, before re-doing, to undo-action's history array
   recordUndoStep(currDoc);
 
@@ -84,22 +85,22 @@ export const setConfigHistory = async (setError) => {
 
 	try {
 		const doc = await api.chat.getHistoryData();
+		if(doc && Object.keys(doc).length > 0) {
+			//set memento objects if the AI made an change before the user 
+		     	//manually loaded a file (like it started a new config file)
+		      	if(HISTORY == null) {
+		        	ORIGINATOR.set(JSON.parse(JSON.stringify(doc)));
+		        	HISTORY = new ConfigFileHistory(ORIGINATOR);
+		      	}
 
-		//Handles case if the AI made an edit 
-		//before an initial config file was loaded in
-		if(Object.keys(doc).length == 0) {
-			ORIGINATOR.set({});
-			HISTORY = new ConfigFileHistory(ORIGINATOR);
-		}
-
-		else if(doc && Object.keys(doc).length > 0) {
-			recordUndoStep(doc);
+			else
+				recordUndoStep(doc);
 		}
 		return true;
 	} 
 	catch(error) {
-		
 		showPageError(setError, error, error.code);
+		console.log(error);
 		return false;
 	}
 };
