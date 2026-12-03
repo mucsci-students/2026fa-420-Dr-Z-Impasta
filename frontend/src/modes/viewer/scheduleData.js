@@ -51,6 +51,15 @@ function placeOf(meeting) {
 }
 
 /**
+ * The section's own classroom, for a lab meeting: the lab is where the meeting is, and
+ * this is the room the class has its lectures in. Empty for lectures and online meetings.
+ */
+function classroomOf(meeting) {
+  if (meeting.kind !== "lab" || meeting.delivery === "online") return "";
+  return meeting.room ?? "";
+}
+
+/**
  * Which part of a section a meeting belongs to. A section's lectures and its lab
  * meet on different days, so each gets its own days list ("MF" vs "W").
  */
@@ -92,6 +101,7 @@ export function toGroups(view) {
       sectionId: meeting.section,
       faculty: meeting.faculty ?? "",
       place: placeOf(meeting),
+      classroom: classroomOf(meeting),
       isLab: meeting.kind === "lab",
       isOnline: meeting.delivery === "online",
       day: DAYS[meeting.day_number - 1] ?? null,

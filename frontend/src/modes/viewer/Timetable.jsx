@@ -123,6 +123,7 @@ export default function Timetable({ events }) {
                   const time = `${formatMinutes(event.start)}–${formatMinutes(event.end)}`;
                   const when = [event.days, time].filter(Boolean).join(" · ");
                   const where = [event.place, event.faculty].filter(Boolean).join(" · ");
+                  const classroom = event.classroom ? `Classroom: ${event.classroom}` : "";
                   const name = `${event.courseId}.${event.sectionId}${event.isLab ? " Lab" : ""}`;
 
                   return (
@@ -141,6 +142,7 @@ export default function Timetable({ events }) {
                       </strong>
                       <span className="timetable__detail timetable__when">{when}</span>
                       {where && <span className="timetable__detail">{where}</span>}
+                      {classroom && <span className="timetable__detail">{classroom}</span>}
                     </div>
                   );
                 })}
