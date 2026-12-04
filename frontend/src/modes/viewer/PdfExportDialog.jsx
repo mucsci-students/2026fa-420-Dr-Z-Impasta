@@ -262,8 +262,8 @@ export default function PdfExportDialog({
                 <div>
                   <dt>Contents</dt>
                   <dd>
-                    {plural(summary.sections, "table")}, {plural(summary.rows, "row")} ·{" "}
-                    {summary.paper}, portrait
+                    {plural(summary.sections, "timetable")}, {plural(summary.meetings, "meeting")}{" "}
+                    · {summary.paper}, landscape
                   </dd>
                 </div>
                 <div>

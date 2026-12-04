@@ -10,7 +10,9 @@
  *
  * `kind` is room, lab, online, or unassigned when grouped by room, and faculty otherwise.
  * This file only reshapes that reply for the timetable and table; it decides nothing
- * about where a meeting belongs.
+ * about where a meeting belongs. The timetable on screen (Timetable.jsx) and the PDF
+ * (schedulePdf.js) both lay out and word their blocks with the helpers here, so the two
+ * always match.
  */
 
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -34,6 +36,83 @@ export function formatDays(dayNumbers) {
     .sort((a, b) => a - b)
     .map((day) => DAY_CODES[day - 1])
     .join("");
+}
+
+// ------------------------------------------------------------------ timetable layout
+
+const DAY_START = START_HOUR * 60;
+const DAY_END = END_HOUR * 60;
+
+/** Return whether a weekday event has a positive duration overlapping the visible hours. */
+export function isPlaceable(event) {
+  return (
+    DAYS.includes(event.day) &&
+    event.start != null &&
+    event.end != null &&
+    event.end > event.start &&
+    event.end > DAY_START &&
+    event.start < DAY_END
+  );
+}
+
+/**
+ * Assigns each event a lane. Events that overlap form a cluster, and every
+ * event in a cluster shares its width equally with the others.
+ * Returns `[{ event, lane, lanes }]`.
+ */
+export function layoutDay(events) {
+  const sorted = [...events].sort((a, b) => a.start - b.start || a.end - b.end);
+  const placed = [];
+  let cluster = [];
+  let laneEnds = [];
+  let clusterEnd = -1;
+
+  /** Finalize the cluster’s lane counts and reset the overlap tracking state. */
+  function flush() {
+    cluster.forEach((item) => {
+      item.lanes = laneEnds.length;
+    });
+    placed.push(...cluster);
+    cluster = [];
+    laneEnds = [];
+    clusterEnd = -1;
+  }
+
+  sorted.forEach((event) => {
+    if (cluster.length && event.start >= clusterEnd) flush();
+
+    let lane = laneEnds.findIndex((end) => end <= event.start);
+    if (lane === -1) {
+      lane = laneEnds.length;
+      laneEnds.push(event.end);
+    } else {
+      laneEnds[lane] = event.end;
+    }
+
+    cluster.push({ event, lane, lanes: 1 });
+    clusterEnd = Math.max(clusterEnd, event.end);
+  });
+  flush();
+
+  return placed;
+}
+
+/** An event's start and end in minutes, cut to the visible hours. */
+export function visibleSpan(event) {
+  return { start: Math.max(event.start, DAY_START), end: Math.min(event.end, DAY_END) };
+}
+
+/**
+ * The words on a timetable block: the course and section, the days and time it meets
+ * ("MWF · 08:00–08:50"), and the room and instructor ("Roddy 140 · Dr. Smith").
+ */
+export function eventLines(event) {
+  const time = `${formatMinutes(event.start)}–${formatMinutes(event.end)}`;
+  return {
+    name: `${event.courseId}.${event.sectionId}${event.isLab ? " Lab" : ""}`,
+    when: [event.days, time].filter(Boolean).join(" · "),
+    where: [event.place, event.faculty].filter(Boolean).join(" · "),
+  };
 }
 
 const GROUP_TYPES = {
