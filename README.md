@@ -109,8 +109,8 @@ header shows how many there are (*3 schedules*).
 - **Export…** saves *This schedule* or *All schedules* as JSON or CSV. Saving works as
   described under **Files** above, and a message confirms the file name. JSON exports load
   back with **Load JSON…**; CSV is the same format the shell writes.
-- **Export PDF…** makes a print-friendly PDF of one schedule, generated or loaded, without
-  generating again. Choose the *Schedule* (the one on screen is preselected), *Group by*
+- **Export PDF…** makes a PDF of one schedule, generated or loaded, that looks like the
+  timetable on screen, without generating again. Choose the *Schedule* (the one on screen is preselected), *Group by*
   **Room / Lab** or **Faculty**, the *Export scope* (all rooms and labs, all faculty
   members, or one room, lab, or faculty member from that schedule), and the *Paper* (US
   Letter by default, or A4). The *Review* box shows what will be exported and the file
@@ -122,26 +122,30 @@ header shows how many there are (*3 schedules*).
 
 #### Schedule PDFs
 
-A PDF has a header (the schedule, the grouping, the scope, and when it was made), then one
-bold heading and one table per room, lab, or faculty member, and *Page N of M* at the
-bottom of every page.
+A PDF looks like the viewer's **Timetable**: one landscape page per room, lab, or faculty
+member, with Monday–Friday across the top, 08:00–20:00 down the side, and a block for each
+meeting in the website's colors (light blue for a lecture, light green for a lab meeting).
+Each block says what it says on screen: the course and section, the days and time
+(*MWF · 08:00–08:50*), and the room and instructor. Meetings at the same time sit side by
+side. Above the grid are the name with its *Room*, *Lab*, or *Faculty* badge, its section
+and meeting counts, and the Lecture / Lab meeting legend; a small line at the top of every
+page names the schedule, the grouping, the scope, and when the PDF was made, and *Page N of
+M* is at the bottom.
 
 - **By room and lab:** rooms first, then labs, each by name; a room and a lab with the
-  same name are separate. Columns: course, section, type, faculty, days, start, end. A lab
-  meeting is listed under its lab, and also under the section's room as *Lab (room
-  reserved)* when that room stays reserved. Online meetings and meetings without a room
-  are not in a room or lab, so they are counted in a note instead; the faculty PDF lists
-  them.
-- **By faculty:** faculty by name. Columns: course, section, type, room or lab, days,
-  start, end. An online meeting says *Online*, and a meeting with no room says *No
-  physical resource assigned*.
-- **Rows:** meetings of one section that differ only by weekday share a row (*MWF*). Rows
-  are ordered by their first weekday, then start time, then course, then section. Times
-  are 12-hour (*9:00 AM*); a missing value prints as *TBA* or *Not assigned*.
-- **Printing:** portrait, 0.75 in margins, black text with gray rules, so it reads the same
-  in black and white. Long names wrap inside their column. A table that continues on the
-  next page repeats its column headings and names its room, lab, or faculty member again;
-  a row is never split across pages.
+  same name get separate pages. A lab meeting is on its lab's page, and also on the
+  section's room's page (as a green block naming the lab) when that room stays reserved
+  for it. Online meetings and meetings without a room are not in a room or lab, so a note
+  on the first page counts them; the faculty PDF shows them.
+- **By faculty:** faculty by name. A block for an online meeting says *Online*; a meeting
+  with no room shows only the instructor, as on screen.
+- **Meetings the grid can't show** (no weekday or time) are listed under the timetable in
+  the viewer's Table columns, or on the next page when they don't fit, so every meeting is
+  in the PDF. As on screen, a meeting that runs past 20:00 is cut off at the bottom of
+  the grid; its block still gives its real times.
+- **Printing:** US Letter by default, or A4, landscape, 0.5 in margins. A name too long
+  for its block wraps when the block has room and otherwise ends in *…*, as on screen; a
+  long faculty name is printed whole at the top of its page.
 - **Safeguards:** exporting only reads the schedules. A schedule with nothing to export, a
   missing choice, or a failure is explained in the dialog, and the schedules stay as they
   were. The PDF is made in the browser, so where it is saved is the browser's choice (see
@@ -839,8 +843,7 @@ new server-side workflow as an `AppController` method with pytest tests.
   version has no assistant. It answers one message at a time.
 - Schedule PDFs use the PDF format's built-in Helvetica, which has Western European
   characters only: other letters lose their accents (*Nguyễn* prints as *Nguyen*) or print
-  as *?*. A PDF covers one schedule; export each schedule you need. The PDF is a table,
-  not a picture of the timetable.
+  as *?*. A PDF covers one schedule; export each schedule you need.
 - The Viewer's timetable covers 08:00–20:00. A meeting outside those hours is cut off or
   left off the grid; the Table view lists every meeting.
 
