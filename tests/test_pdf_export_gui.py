@@ -136,19 +136,24 @@ def test_export_all_rooms_and_labs_of_an_imported_schedule(viewer: Page):
     expect(dialog.get_by_label("US Letter")).to_be_checked()
     # The review says what will be exported and where it goes.
     expect(dialog.get_by_text("All rooms and labs (6)")).to_be_visible()
+    expect(dialog.get_by_text("6 timetables, 19 meetings · US Letter, landscape")).to_be_visible()
     expect(dialog.get_by_text("schedule_1_room_lab.pdf")).to_be_visible()
     expect(dialog.get_by_text("downloads folder")).to_be_visible()
 
     name, pdf = export(viewer, dialog)
 
     assert name == "schedule_1_room_lab.pdf"
-    for section in ["ROOM: Annex 12", "ROOM: Roddy 140", "ROOM: Roddy 147"]:
+    # A timetable page per room and lab, each with its name and badge, as on the website.
+    for section in ["Annex 12", "Roddy 140", "Roddy 147", "Linux", "Mac"]:
         assert heading(section) in pdf
-    for section in ["LAB: Annex 12", "LAB: Linux", "LAB: Mac"]:
-        assert heading(section) in pdf
+    assert heading("ROOM") in pdf and heading("LAB") in pdf
+    for day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "08:00", "19:00"]:
+        assert heading(day) in pdf
+    assert heading("Lecture") in pdf and heading("Lab meeting") in pdf
+    assert heading("Roddy 140 · Dr. Smith") in pdf and heading("Linux · Dr. Jones") in pdf
     assert heading("Schedule 1 of 3") in pdf and heading("Room / Lab") in pdf
-    assert b"(Page 1 of " in pdf
-    assert b"/MediaBox [0 0 612. 792.]" in pdf  # US Letter
+    assert b"(Page 1 of 6) Tj" in pdf and b"(Page 6 of 6) Tj" in pdf
+    assert b"/MediaBox [0 0 792. 612.]" in pdf  # US Letter, landscape
     # The dialog closes and a message confirms the file, as for JSON and CSV.
     expect(dialog).not_to_be_visible()
     expect(
@@ -180,10 +185,11 @@ def test_export_one_lab_of_another_schedule_after_a_missing_selection(viewer: Pa
     name, pdf = export(viewer, dialog)
 
     assert name == "schedule_2_lab_mac.pdf"
-    assert heading("LAB: Mac") in pdf and heading("Lab: Mac") in pdf
+    assert heading("Mac") in pdf and heading("LAB") in pdf and heading("Lab: Mac") in pdf
+    assert heading("Mac · Dr. Smith") in pdf
     assert heading("Schedule 2 of 3") in pdf
-    assert b"Roddy 147" not in pdf and b"ROOM:" not in pdf
-    assert b"/MediaBox [0 0 595." in pdf  # A4
+    assert b"Roddy 147" not in pdf and heading("ROOM") not in pdf
+    assert b"/MediaBox [0 0 841.8" in pdf  # A4, landscape
     # The viewer still shows the schedule it showed before.
     expect(viewer.get_by_label("Schedule", exact=True)).to_have_value("0")
 
@@ -196,8 +202,8 @@ def test_export_one_room(viewer: Page):
     name, pdf = export(viewer, dialog)
 
     assert name == "schedule_1_room_annex_12.pdf"
-    assert heading("ROOM: Annex 12") in pdf
-    assert heading("LAB: Annex 12") not in pdf and b"CMSC 453" not in pdf
+    assert heading("Annex 12") in pdf and heading("ROOM") in pdf
+    assert heading("LAB") not in pdf and b"CMSC 453" not in pdf
     assert heading("CMSC 420") in pdf
 
 
@@ -211,10 +217,10 @@ def test_export_all_faculty_and_one_faculty_member(viewer: Page):
     assert name == "schedule_1_faculty.pdf"
     for person in ["Dr. Brown", "Dr. Jones", "Dr. Smith"]:
         assert heading(person) in pdf
-    assert LONG_NAME.encode() in pdf
-    # A meeting with no room says so; the text wraps inside its cell.
-    assert b"(No physical resource) Tj" in pdf and b"(assigned) Tj" in pdf
-    assert heading("Linux (Lab)") in pdf and heading("Online") in pdf
+    assert heading(LONG_NAME) in pdf  # whole, at the top of its page
+    # Each block says where the meeting is, as on screen; a meeting with no room has none.
+    assert heading("Linux · Dr. Jones") in pdf and heading("Online · Dr. Brown") in pdf
+    assert b"No physical resource" not in pdf
 
     dialog = open_dialog(viewer)
     dialog.get_by_label("Faculty", exact=True).check()
@@ -258,7 +264,7 @@ def test_a_schedule_with_nothing_to_export_says_so(viewer: Page):
     dialog.get_by_label("Faculty", exact=True).check()
     name, pdf = export(viewer, dialog)
     assert name == "schedule_3_faculty.pdf"
-    assert heading("Dr. Brown") in pdf and heading("Online") in pdf
+    assert heading("Dr. Brown") in pdf and heading("Online · Dr. Brown") in pdf
 
 
 def test_a_failed_export_shows_an_error_and_keeps_the_schedules(viewer: Page):
