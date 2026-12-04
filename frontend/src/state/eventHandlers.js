@@ -87,12 +87,12 @@ export const setConfigHistory = async (setError) => {
 
 		//Handles case if the AI made an edit 
 		//before an initial config file was loaded in
-		if(Object.keys(doc).length == 0) {
-			ORIGINATOR.set({});
+		/*if(HISTORY == null) {
+			ORIGINATOR.set(JSON.parse(JSON.stringify(doc)));
 			HISTORY = new ConfigFileHistory(ORIGINATOR);
-		}
+		}*/
 
-		else if(doc && Object.keys(doc).length > 0) {
+		if(doc && Object.keys(doc).length > 0) {
 			recordUndoStep(doc);
 		}
 		return true;

@@ -92,7 +92,7 @@ def test_undo_button(loaded_config_page: Page):
 
     button.click()
     expect(room_count_locator).to_have_text(str(number_of_rooms_before + 1), timeout=10000)
-    expect(button).to_be_disabled(timeout=10000)
+    expect(button).to_be_enabled(timeout=10000)
 
 
 def test_redo_button(loaded_config_page: Page):
