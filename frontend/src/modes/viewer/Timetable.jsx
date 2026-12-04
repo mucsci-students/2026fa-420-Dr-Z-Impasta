@@ -3,70 +3,23 @@
  * Overlapping events (common in the faculty view or when a schedule has a
  * conflict) are placed side by side in lanes.
  */
-import { DAYS, END_HOUR, START_HOUR, formatMinutes } from "./scheduleData.js";
+import {
+  DAYS,
+  END_HOUR,
+  START_HOUR,
+  eventLines,
+  isPlaceable,
+  layoutDay,
+  visibleSpan,
+} from "./scheduleData.js";
 
 // px per hour; it's all inline. 72 gives a 50-minute class (60px) room for its three lines.
 const HOUR_HEIGHT = 72;
 const DAY_START = START_HOUR * 60;
-const DAY_END = END_HOUR * 60;
-
-/** Return whether a weekday event has a positive duration overlapping the visible hours. */
-function isPlaceable(event) {
-  return (
-    DAYS.includes(event.day) &&
-    event.start != null &&
-    event.end != null &&
-    event.end > event.start &&
-    event.end > DAY_START &&
-    event.start < DAY_END
-  );
-}
-
-/**
- * Assigns each event a lane. Events that overlap form a cluster, and every
- * event in a cluster shares its width equally with the others.
- */
-function layoutDay(events) {
-  const sorted = [...events].sort((a, b) => a.start - b.start || a.end - b.end);
-  const placed = [];
-  let cluster = [];
-  let laneEnds = [];
-  let clusterEnd = -1;
-
-  /** Finalize the cluster’s lane counts and reset the overlap tracking state. */
-  function flush() {
-    cluster.forEach((item) => {
-      item.lanes = laneEnds.length;
-    });
-    placed.push(...cluster);
-    cluster = [];
-    laneEnds = [];
-    clusterEnd = -1;
-  }
-
-  sorted.forEach((event) => {
-    if (cluster.length && event.start >= clusterEnd) flush();
-
-    let lane = laneEnds.findIndex((end) => end <= event.start);
-    if (lane === -1) {
-      lane = laneEnds.length;
-      laneEnds.push(event.end);
-    } else {
-      laneEnds[lane] = event.end;
-    }
-
-    cluster.push({ event, lane, lanes: 1 });
-    clusterEnd = Math.max(clusterEnd, event.end);
-  });
-  flush();
-
-  return placed;
-}
 
 /** Compute a lane’s position and size, clipping the event to the visible hours. */
 function eventStyle({ event, lane, lanes }) {
-  const start = Math.max(event.start, DAY_START);
-  const end = Math.min(event.end, DAY_END);
+  const { start, end } = visibleSpan(event);
   return {
     top: ((start - DAY_START) / 60) * HOUR_HEIGHT,
     height: ((end - start) / 60) * HOUR_HEIGHT,
@@ -120,10 +73,7 @@ export default function Timetable({ events }) {
               >
                 {layoutDay(placeable.filter((event) => event.day === day)).map((item) => {
                   const { event } = item;
-                  const time = `${formatMinutes(event.start)}–${formatMinutes(event.end)}`;
-                  const when = [event.days, time].filter(Boolean).join(" · ");
-                  const where = [event.place, event.faculty].filter(Boolean).join(" · ");
-                  const name = `${event.courseId}.${event.sectionId}${event.isLab ? " Lab" : ""}`;
+                  const { name, when, where } = eventLines(event);
 
                   return (
                     <div
