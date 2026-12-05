@@ -148,8 +148,7 @@ def test_redo_button(loaded_config_page: Page):
     )
 
     loaded_config_page.get_by_role("button", name="Send").click()
-    loaded_config_page.get_by_role("button", name="Close chat").click()
-
+    
     expect(room_count_locator).to_have_text(str(number_of_rooms_before + 2), timeout=10000)
     expect(fac_count_locator).to_have_text(str(number_of_fac_before + 1), timeout=10000)
 
@@ -157,6 +156,9 @@ def test_redo_button(loaded_config_page: Page):
     undoBtn = loaded_config_page.get_by_role("button", name="Undo")
     expect(undoBtn).to_be_visible()
     expect(undoBtn).to_be_enabled(timeout=10000)
+
+    loaded_config_page.get_by_role("button", name="Close chat").click()
+
 
     undoBtn.click()
     expect(room_count_locator).to_have_text(str(number_of_rooms_before + 1), timeout=10000)
