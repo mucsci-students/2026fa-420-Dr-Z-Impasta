@@ -27,6 +27,7 @@ to finish saving). Only ``done`` means the action happened.
 import json
 import logging
 from collections.abc import Callable, Iterable, Mapping
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal, Self
 
@@ -452,6 +453,10 @@ def edit_configuration(app: "AppController", args: EditArguments) -> ToolResult:
     return _apply_changes(app, args.changes, confirmed=False)
 
 
+def push_to_history(app: "AppController", prevDoc: dict):
+    app.push_history_data(prevDoc)
+
+
 class _Rejected(Exception):
     def __init__(self, number: int, change: Change, error: WorkspaceError) -> None:
         super().__init__(error.message)
@@ -469,6 +474,8 @@ def _apply_changes(app: "AppController", changes: list[Change], *, confirmed: bo
     indexes of existing items don't move. Deletes run last, highest index first, so every
     index means what it meant before the call.
     """
+    prevDoc = deepcopy(app.configuration()["document"])
+
     numbered = list(enumerate(changes, start=1))
     deletes = [(n, c) for n, c in numbered if c.action == "delete"]
     targets = [(c.area, c.index) for _, c in deletes]
@@ -514,6 +521,10 @@ def _apply_changes(app: "AppController", changes: list[Change], *, confirmed: bo
         error["message"] = message
         error["change"] = rejected.number
         return ToolResult("failed", message, error=error)
+
+    # push old config document to history
+    push_to_history(app, prevDoc)
+
     return ToolResult.done(
         _sentence(done),
         applied=True,

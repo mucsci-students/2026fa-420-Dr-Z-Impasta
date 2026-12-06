@@ -291,6 +291,16 @@ def chat_clear(app: App) -> dict:
     return app.chat_clear()
 
 
+@router.get("/chat/get-history")
+def get_history_data(app: App) -> dict:
+    doc = app.get_prev_doc()
+
+    if doc is None:
+        return {}
+
+    return doc
+
+
 # ---------------------------------------------------------------- accounts
 
 
