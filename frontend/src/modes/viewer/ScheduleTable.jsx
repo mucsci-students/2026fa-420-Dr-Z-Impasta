@@ -6,6 +6,8 @@ import { compareEvents, formatMinutes } from "./scheduleData.js";
 /** Render the selected group’s meetings in day, time, and course order. */
 export default function ScheduleTable({ events }) {
   const rows = [...events].sort(compareEvents);
+  // Lab meetings also name the section's classroom; the column appears only when one does.
+  const showClassroom = rows.some((event) => event.classroom);
 
   return (
     <div className="schedule-table-wrapper">
@@ -17,6 +19,7 @@ export default function ScheduleTable({ events }) {
             <th>Type</th>
             <th>Faculty</th>
             <th>Room / lab</th>
+            {showClassroom && <th>Classroom</th>}
             <th>Day</th>
             <th>Time</th>
           </tr>
@@ -29,6 +32,7 @@ export default function ScheduleTable({ events }) {
               <td>{event.isOnline ? "Online" : event.isLab ? "Lab" : "Lecture"}</td>
               <td>{event.faculty || "—"}</td>
               <td>{event.place || "—"}</td>
+              {showClassroom && <td>{event.classroom || "—"}</td>}
               <td>{event.day ?? "—"}</td>
               <td className="mono">
                 {formatMinutes(event.start)}–{formatMinutes(event.end)}
