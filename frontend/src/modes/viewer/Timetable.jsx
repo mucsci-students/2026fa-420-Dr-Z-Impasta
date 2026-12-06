@@ -73,12 +73,8 @@ export default function Timetable({ events }) {
               >
                 {layoutDay(placeable.filter((event) => event.day === day)).map((item) => {
                   const { event } = item;
-                  const time = `${formatMinutes(event.start)}–${formatMinutes(event.end)}`;
-                  const when = [event.days, time].filter(Boolean).join(" · ");
-                  const where = [event.place, event.faculty].filter(Boolean).join(" · ");
-                  const classroom = event.classroom ? `Classroom: ${event.classroom}` : "";
-                  const name = `${event.courseId}.${event.sectionId}${event.isLab ? " Lab" : ""}`;
                   const { name, when, where } = eventLines(event);
+                  const classroom = event.classroom ? `Classroom: ${event.classroom}` : "";
 
                   return (
                     <div
