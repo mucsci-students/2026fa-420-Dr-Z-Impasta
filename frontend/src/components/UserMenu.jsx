@@ -8,7 +8,7 @@ import Field from "./Field.jsx";
 import { api } from "../api/client.js";
 import { useAppState } from "../state/appStateContext.js";
 import { useAction } from "../state/useAction.js";
-import { isLoggedIn } from "../state/eventHandlers.js";
+import { isLoggedIn, clearHistory, setHistory } from "../state/eventHandlers.js";
 /**
  * The account menu in the shared header. Outside clicks close the menu, while sign-in
  * opens in its own dialog.
@@ -231,6 +231,7 @@ export default function UserMenu() {
                                 if (result.ok) {
                                     setOpen(false);
                                     setSavedStates([]);
+				    clearHistory();
                                 }
                             }}
                         >
@@ -238,7 +239,7 @@ export default function UserMenu() {
                         </Button>
                     ) : (
                         <Button
-                            onClick={() => {
+                            onClick={async () => {
                                 setOpen(false);
                                 setSignInOpen(true);
                             }}
@@ -267,7 +268,7 @@ export default function UserMenu() {
                 open={signInOpen}
                 onClose={() => setSignInOpen(false)}
                 mode="signin"
-                addStates={loadStates.run}
+                addStates={async() => { loadStates.run(); await setHistory(setError);}}
                 setButtons={setSavedStates}
             />
 

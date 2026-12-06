@@ -148,6 +148,26 @@ export const isLoggedIn = async(setError) => {
 	}
 };
 
+export const clearHistory = () => {
+	ORIGINATOR.set();
+	HISTORY = null;
+	return true;
+
+};
+
+export const setHistory = async (setError) => {
+    try {
+	    const doc = await api.config.get();
+	    ORIGINATOR.set(doc["document"]);
+	    HISTORY = new ConfigFileHistory(ORIGINATOR);
+	    return true;
+    }
+    catch(error) {
+	    showPageError(setError, error, "Couldn't load history.");
+	    return false;
+    }
+};
+
 const authenticateUser = async(username, password, setError) => {
 	try {
 		await api.account.logIn({username, password});
