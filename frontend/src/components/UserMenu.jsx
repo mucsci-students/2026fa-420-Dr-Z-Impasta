@@ -8,7 +8,7 @@ import Field from "./Field.jsx";
 import { api } from "../api/client.js";
 import { useAppState } from "../state/appStateContext.js";
 import { useAction } from "../state/useAction.js";
-import { isLoggedIn, clearHistory, setHistory } from "../state/eventHandlers.js";
+import { isLoggedIn, clearHistory, setHistory, stateClickAction, getCurrStateId, saveStateHistory } from "../state/eventHandlers.js";
 /**
  * The account menu in the shared header. Outside clicks close the menu, while sign-in
  * opens in its own dialog.
@@ -37,6 +37,7 @@ export default function UserMenu() {
     const timerRef = useRef(null);
     const deleteTimerIntervalRef = useRef(null);
     const [error, setError] = useState(null);
+    const currentStateId = useRef(Number.NEGATIVE_INFINITY);
     const menuRef = useRef(null);
 
     const deleteState = useAction(async (id) => {
@@ -181,7 +182,27 @@ export default function UserMenu() {
                                 <Button
                                     className="state-button__name"
                                     id={loading === savedState.id ? "loading" : ""}
-                                    onClick={async () => { setLoading(savedState.id); await api.states.open(savedState.id); await refresh(); await loadStates.run(); setLoading(null); }}>
+                                    onClick={async () => {
+
+					    setLoading(savedState.id); 
+					    const res = await stateClickAction
+					    (
+						    savedState.id, 
+						    refresh, 
+						    loadStates.run, 
+						    setError
+					    );
+
+					    /*if(res == true) {
+					    	    saveStateHistory(currentStateId.current);
+						    currentStateId.current = savedState.id;
+						    setHistory(setError, currentStateId.current);
+						    await refresh();
+					    }*/
+					    
+					    setLoading(null); 
+					    
+				    }}>
                                     {savedState.name}
                                 </Button>
 
@@ -239,7 +260,7 @@ export default function UserMenu() {
                         </Button>
                     ) : (
                         <Button
-                            onClick={async () => {
+                            onClick={() => {
                                 setOpen(false);
                                 setSignInOpen(true);
                             }}
@@ -268,7 +289,14 @@ export default function UserMenu() {
                 open={signInOpen}
                 onClose={() => setSignInOpen(false)}
                 mode="signin"
-                addStates={async() => { loadStates.run(); await setHistory(setError);}}
+                addStates={async() => { 
+			await loadStates.run();
+			await refresh();
+			/*
+			const currId = await getCurrStateId(setError);
+			currentStateId.current = currId;*/
+			await setHistory(setError); 
+		}}
                 setButtons={setSavedStates}
             />
 
