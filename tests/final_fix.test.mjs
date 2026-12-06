@@ -6,6 +6,7 @@ import {
   getGridTemplateColumns,
   getVisibleGridHeight,
 } from "../frontend/src/modes/editor/cards/gridLayout.js";
+import { eventLines } from "../frontend/src/modes/viewer/scheduleData.js";
 
 test("grid column count stays within available width and its configured maximum", () => {
   assert.equal(getGridColumnCount(1100, 12, true, 5), 5);
@@ -44,4 +45,21 @@ test("visible grid height includes only the selected complete rows and bottom pa
   assert.equal(getVisibleGridHeight(tiles, 1, 12), 202);
   assert.equal(getVisibleGridHeight(tiles, 2, 12), 384);
   assert.equal(getVisibleGridHeight([], 1, 12), 12);
+});
+
+test("timetable event details are produced once for the block and its tooltip", () => {
+  assert.deepEqual(eventLines({
+    courseId: "CMSC 420",
+    sectionId: "01",
+    isLab: true,
+    days: "W",
+    start: 540,
+    end: 590,
+    place: "Linux Lab",
+    faculty: "Dr. Z",
+  }), {
+    name: "CMSC 420.01 Lab",
+    when: "W · 09:00–09:50",
+    where: "Linux Lab · Dr. Z",
+  });
 });

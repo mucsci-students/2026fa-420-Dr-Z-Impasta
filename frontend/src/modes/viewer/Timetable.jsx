@@ -74,6 +74,7 @@ export default function Timetable({ events }) {
                 {layoutDay(placeable.filter((event) => event.day === day)).map((item) => {
                   const { event } = item;
                   const { name, when, where } = eventLines(event);
+                  const classroom = event.classroom ? `Classroom: ${event.classroom}` : "";
 
                   return (
                     <div
@@ -91,6 +92,7 @@ export default function Timetable({ events }) {
                       </strong>
                       <span className="timetable__detail timetable__when">{when}</span>
                       {where && <span className="timetable__detail">{where}</span>}
+                      {classroom && <span className="timetable__detail">{classroom}</span>}
                     </div>
                   );
                 })}
