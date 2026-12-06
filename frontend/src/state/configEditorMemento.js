@@ -5,7 +5,7 @@ class ConfigFileMemento {
   }
 
   getFile() {
-    return this.doc;
+    return structuredClone(this.doc);
   }
 
 }
