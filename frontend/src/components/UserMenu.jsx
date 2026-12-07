@@ -185,8 +185,7 @@ export default function UserMenu() {
                                     onClick={async () => {
 
 					    setLoading(savedState.id); 
-					    const res = await stateClickAction
-					    (
+					    const res = await stateClickAction(
 						    savedState.id, 
 						    refresh, 
 						    loadStates.run, 
