@@ -16,8 +16,11 @@ import { saveFile } from "../files.js";
 import { ConfigFileOriginator, ConfigFileHistory } from "./configEditorMemento";
 
 const ORIGINATOR = new ConfigFileOriginator();
+
 let HISTORY = null;
 let STATE_HISTORIES = {};
+
+const history = () => (HISTORY ??= new ConfigFileHistory(ORIGINATOR));
 
 /** Show an error above ConfigEditor's banner, with a button that dismisses it. */
 const showPageError = (setError, error, title) =>
@@ -48,17 +51,17 @@ export const redoStepCount = () => {
 // Record a snapshot of `content` on the undo history, or on the redo history.
 export const recordUndoStep = (content) => {
   ORIGINATOR.set(content);
-  HISTORY.push(ORIGINATOR.storeFile());
-	console.log(HISTORY);
+  history().push(ORIGINATOR.storeFile());
+	console.log(history());
 };
 
 const recordRedoStep = (content) => {
   ORIGINATOR.set(content);
-  HISTORY.pushToCurr(ORIGINATOR.storeFile());
+  history().pushToCurr(ORIGINATOR.storeFile());
 };
 
 export const undo = async(currDoc, filename, setError, setPendingLoad) => {
-  const memento = HISTORY.pop();
+  const memento = history().pop();
   if(memento == undefined) return false;
 
   // push snapshot of current state, before undoing, to redo-action's history array
@@ -69,7 +72,7 @@ export const undo = async(currDoc, filename, setError, setPendingLoad) => {
 };
 
 export const redo = async(currDoc, filename, setError, setPendingLoad) => {
-  const memento = HISTORY.popCurr();
+  const memento = history().popCurr();
   if(memento == undefined) return false;
 
   // push snapshot of current state, before re-doing, to undo-action's history array
