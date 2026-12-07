@@ -147,3 +147,33 @@ def test_schedule_records_round_trip_and_bad_ones_are_refused(real_schedules):
 
     other.restore(None)
     assert other.count == 0 and other.summary()["created_at"] is None
+
+
+def test_restoring_keeps_revisions_small_and_increasing(workspace):
+    workspace.add("rooms", ROOM)
+    record = workspace.record()
+    seen = [workspace.revision]
+
+    for _ in range(200):
+        workspace.close()
+        workspace.restore(record)
+        seen.append(workspace.revision)
+
+    assert seen == sorted(set(seen))  # strictly increasing
+    assert workspace.revision < 1000  # grows by a few per switch, not by doubling
+    assert workspace.dirty and workspace.changes[-1].revision == workspace.revision
+    workspace.mark_saved(workspace.revision, "biology.json")
+    assert not workspace.dirty
+
+
+def test_a_record_with_huge_revisions_reopens_with_small_ones(workspace):
+    workspace.add("rooms", ROOM)
+    record = workspace.record()
+    huge = 17_024_920_369_489_820_507  # what doubling on every switch produced
+    record["revision"] = record["saved_revision"] = huge
+    record["changes"] = [{**change, "revision": huge + 1} for change in record["changes"]]
+
+    workspace.restore(record)
+
+    assert workspace.revision < 2**53  # what JavaScript can count exactly
+    assert workspace.dirty and len(workspace.changes) == 1
