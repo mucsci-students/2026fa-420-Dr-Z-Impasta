@@ -8,6 +8,10 @@ class ConfigFileMemento {
     return this.doc;
   }
 
+  static copy(memento) {
+    return new ConfigFileMemento(memento.getFile());
+  }
+
 }
 
 class ConfigFileOriginator {
@@ -28,16 +32,27 @@ class ConfigFileOriginator {
     this.doc = memento.getFile();
   }
 
+  getFile() {
+    return this.doc;
+  }
+
 }
 
 class ConfigFileHistory {
 
-  constructor(originator) {
+  constructor(originator, snapshots=[], currSnapshots=[]) {
+
     // snapshots of state of config file before changes are saved
-    this.snapshots = originator.doc == "" ? [] : [originator.storeFile()];
+    this.snapshots = originator.getFile() == "" ? snapshots : [originator.storeFile()];
 
     // snapshots of state of config file after changes are saved
-    this.currSnapshots = this.snapshots.length > 0 ? [this.snapshots[0]] : [];
+    this.currSnapshots = currSnapshots.length > 0 ? currSnapshots : 
+		  (this.snapshots.length > 0 ? [this.snapshots[0]] : 
+			  currSnapshots);
+  }
+
+  static copy(snapshots, currSnapshots) {
+	  return new ConfigFileHistory(new ConfigFileOriginator(), snapshots, currSnapshots);
   }
 
   push(memento) {
@@ -77,17 +92,26 @@ class ConfigFileHistory {
   }
 
   getMemento(index) {
-    return this.snapshots[index];
+    return ConfigFileMemento.copy(this.snapshots[index]);
   }
 
   getSnapshots() {
-    return this.snapshots;
+    return this.snapshots.map(ConfigFileMemento.copy);
+    //const copy = structuredClone(this.snapshots);
+    //return copy;
   }
 
   getCurrSnapshots() {
-    return this.currSnapshots;
+    return this.currSnapshots.map(ConfigFileMemento.copy);
+    //const copy = structuredClone(this.currSnapshots);
+    //return copy;
+  }
+
+  getLatestMemento() {
+    return this.getMemento(this.snapshots.length - 1);
   }
 }
 
 
 export { ConfigFileMemento, ConfigFileOriginator, ConfigFileHistory };
+

@@ -151,6 +151,10 @@ class AppController:
     def load_configuration_file(self, path) -> dict:
         """Load a file named on the command line when the GUI starts."""
         self.workspace.load_file(path)
+
+        # push document to history
+        self.push_history_data(self.configuration()["document"])
+
         return self.configuration()
 
     def validate_configuration(self) -> dict:
