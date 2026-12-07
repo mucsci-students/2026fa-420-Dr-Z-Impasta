@@ -147,7 +147,7 @@ export default function ConfigEditor() {
   /** A dialog's Save: record an undo step, send the edit (`save`), then refresh. */
   const saveWithUndo = async (save) => {
     //await save();
-    await refresh();
+    //await refresh();
 	  console.log(doc);
 	  console.log(await api.config.get());
     recordUndoStep(doc.document);

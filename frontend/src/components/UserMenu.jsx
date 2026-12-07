@@ -193,12 +193,12 @@ export default function UserMenu() {
 						    setError
 					    );
 
-					    /*if(res == true) {
+					    if(res == true) {
 					    	    saveStateHistory(currentStateId.current);
 						    currentStateId.current = savedState.id;
 						    setHistory(setError, currentStateId.current);
 						    await refresh();
-					    }*/
+					    }
 					    
 					    setLoading(null); 
 					    
@@ -292,9 +292,9 @@ export default function UserMenu() {
                 addStates={async() => { 
 			await loadStates.run();
 			await refresh();
-			/*
+			
 			const currId = await getCurrStateId(setError);
-			currentStateId.current = currId;*/
+			currentStateId.current = currId;
 			await setHistory(setError); 
 		}}
                 setButtons={setSavedStates}

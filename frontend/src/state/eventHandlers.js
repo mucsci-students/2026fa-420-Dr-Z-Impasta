@@ -159,10 +159,7 @@ export const clearHistory = () => {
 };
 
 export const setHistory = async (setError, stateId = Number.NEGATIVE_INFINITY) => {
-	const doc = await api.config.get();
-	ORIGINATOR.set(doc["document"]);
-	HISTORY = new ConfigFileHistory(ORIGINATOR);
-    /*try {
+    try {
 	    if(stateId == Number.NEGATIVE_INFINITY 
 		    || STATE_HISTORIES[stateId] == undefined) {
 	    	const doc = await api.config.get();
@@ -186,14 +183,14 @@ export const setHistory = async (setError, stateId = Number.NEGATIVE_INFINITY) =
     catch(error) {
 	    showPageError(setError, error, "Couldn't load history.");
 	    return false;
-    }*/
+    }
 };
 
 export const saveStateHistory = (stateId) => {
-	/*STATE_HISTORIES[stateId] = ConfigFileHistory.copy(
+	STATE_HISTORIES[stateId] = ConfigFileHistory.copy(
 		HISTORY.getSnapshots(), 
 		HISTORY.getCurrSnapshots()
-	);*/
+	);
 
 };
 
