@@ -13,10 +13,14 @@
  */
 import { api } from "../api/client.js";
 import { saveFile } from "../files.js";
-import { ConfigFileOriginator, ConfigFileHistory } from "./configEditorMemento"
+import { ConfigFileOriginator, ConfigFileHistory } from "./configEditorMemento";
 
 const ORIGINATOR = new ConfigFileOriginator();
+
 let HISTORY = null;
+let STATE_HISTORIES = {};
+
+const history = () => (HISTORY ??= new ConfigFileHistory(ORIGINATOR));
 
 /** Show an error above ConfigEditor's banner, with a button that dismisses it. */
 const showPageError = (setError, error, title) =>
@@ -47,16 +51,17 @@ export const redoStepCount = () => {
 // Record a snapshot of `content` on the undo history, or on the redo history.
 export const recordUndoStep = (content) => {
   ORIGINATOR.set(content);
-  HISTORY.push(ORIGINATOR.storeFile());
+  history().push(ORIGINATOR.storeFile());
+	console.log(history());
 };
 
 const recordRedoStep = (content) => {
   ORIGINATOR.set(content);
-  HISTORY.pushToCurr(ORIGINATOR.storeFile());
+  history().pushToCurr(ORIGINATOR.storeFile());
 };
 
 export const undo = async(currDoc, filename, setError, setPendingLoad) => {
-  const memento = HISTORY.pop();
+  const memento = history().pop();
   if(memento == undefined) return false;
 
   // push snapshot of current state, before undoing, to redo-action's history array
@@ -65,8 +70,9 @@ export const undo = async(currDoc, filename, setError, setPendingLoad) => {
   ORIGINATOR.restore(memento);
   return sendLoad(filename, JSON.stringify(ORIGINATOR.doc), true, setError, setPendingLoad);
 };
+
 export const redo = async(currDoc, filename, setError, setPendingLoad) => {
-  const memento = HISTORY.popCurr();
+  const memento = history().popCurr();
   if(memento == undefined) return false;
 
   // push snapshot of current state, before re-doing, to undo-action's history array
@@ -145,6 +151,74 @@ export const isLoggedIn = async(setError) => {
 	catch(error) {
 		showPageError(setError, error, "Couldn't create user");
 		return false;
+	}
+};
+
+export const clearHistory = () => {
+	ORIGINATOR.set();
+	HISTORY = null;
+	return true;
+
+};
+
+export const setHistory = async (setError, stateId = Number.NEGATIVE_INFINITY) => {
+    try {
+	    if(stateId == Number.NEGATIVE_INFINITY 
+		    || STATE_HISTORIES[stateId] == undefined) {
+	    	const doc = await api.config.get();
+	    	ORIGINATOR.set(doc["document"]);
+	    	HISTORY = new ConfigFileHistory(ORIGINATOR);
+	    }
+
+	    else {
+		clearHistory();
+
+		const restoreHist = STATE_HISTORIES[stateId];
+		HISTORY = ConfigFileHistory.copy(
+			restoreHist.getSnapshots(), 
+			restoreHist.getCurrSnapshots()
+		);
+		ORIGINATOR.set(HISTORY.getLatestMemento());
+	    }
+
+	    return true;
+    }
+    catch(error) {
+	    showPageError(setError, error, "Couldn't load history.");
+	    return false;
+    }
+};
+
+export const saveStateHistory = (stateId) => {
+	STATE_HISTORIES[stateId] = ConfigFileHistory.copy(
+		HISTORY.getSnapshots(), 
+		HISTORY.getCurrSnapshots()
+	);
+
+};
+
+export const stateClickAction = async(id, refresh, loadStatesRun, setError) => {
+	try {
+		await api.states.open(id); 
+		await refresh(); 
+		await loadStatesRun(); 
+		return true;
+	} 
+	catch(error) {
+	    showPageError(setError, error, "Couldn't load the state.");
+	    return false;
+	}
+};
+
+export const getCurrStateId = async(setError) => {
+	try {
+		const states = await api.states.list();
+		const currentId = states.states.find(state => state.current === true)?.id;
+		return currentId;
+	}
+	catch(error) {
+	    showPageError(setError, error, "Couldn't load the state.");
+	    return Number.NEGATIVE_INFINITY;
 	}
 };
 

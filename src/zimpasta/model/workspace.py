@@ -539,28 +539,31 @@ class ConfigWorkspace(Subject):
             )
         with self._lock:
             # Revisions only ever grow, so nothing prepared for an earlier revision (such as
-            # a pending confirmation) can match the reopened configuration by accident.
-            shift = self._revision + 1
+            # a pending confirmation) can match the reopened configuration by accident. The
+            # recorded numbers are renumbered from here rather than added to the current
+            # revision: adding them doubled the revision on every switch, until it passed
+            # what JavaScript can count exactly and the editor stopped noticing changes.
+            base = self._revision + 1
             self._clear()
             self._forced = bool(record.get("forced"))
             self._apply(evaluation)
             self._name = record.get("name")
-            self._revision = int(record.get("revision") or 0) + shift
-            self._saved_revision = int(record.get("saved_revision") or 0) + shift
+            self._saved_revision = base
             saved = record.get("saved_document")
             self._saved_document = copy.deepcopy(saved) if saved is not None else None
             changes = [
                 Change(
-                    revision=int(change["revision"]) + shift,
+                    revision=base + position,
                     action=str(change["action"]),
                     area=str(change["area"]),
                     summary=str(change["summary"]),
                 )
-                for change in record.get("changes") or []
+                for position, change in enumerate(record.get("changes") or [], start=1)
             ]
             states = copy.deepcopy(list(record.get("states") or []))
             if len(changes) == len(states):
                 self._changes, self._states = changes, states
+            self._revision = self._changes[-1].revision if self._changes else base
 
     # ------------------------------------------------------------------ editing
 
